@@ -5,6 +5,11 @@ class MarketingControllerTest < ActionDispatch::IntegrationTest
 
   self.fixture_table_names = []
 
+  test "legacy browser favicon requests resolve to the current KnowShow icon" do
+    get "/favicon.ico"
+    assert_redirected_to BrandIdentity.icon_path("png")
+  end
+
   test "KnowShow identity reaches public pages and metadata" do
     [ root_path, new_user_session_path, new_user_registration_path, meet_the_team_path ].each do |path|
       get path

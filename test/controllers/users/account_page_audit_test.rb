@@ -11,6 +11,7 @@ class Users::AccountPageAuditTest < ActionDispatch::IntegrationTest
     get new_user_password_path
     assert_response :success
     assert_select ".alert", text: /unavailable in this demo/
+    assert_select ".auth-panel__heading", text: /Enter your account email/, count: 0
     assert_select "form[action='#{user_password_path}']", count: 0
     assert_select "a[href='#{new_user_session_path}']", text: "Back to Log In"
   ensure

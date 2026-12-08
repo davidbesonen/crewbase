@@ -7,7 +7,8 @@
       .auth-panel__heading
         %span.auth-eyebrow Account Recovery
         %h2#password-heading Forgot Your Password?
-        %p Enter your account email and we’ll help you reset your password.
+        - unless Rails.configuration.x.demo_mode
+          %p Enter your account email and we’ll help you reset your password.
       - if Rails.configuration.x.demo_mode
         .alert.alert-info.small{ role: "status" } Password reset emails are unavailable in this demo. You can still use Google sign-in if it is connected to your account.
       - else

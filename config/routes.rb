@@ -11,6 +11,7 @@ Rails.application.routes.draw do
   post "stripe/webhooks", to: "stripe_webhooks#create", as: :stripe_webhook
 
   root "marketing#show"
+  get "favicon.ico", to: redirect { BrandIdentity.icon_path("png") }
   get "welcome", to: "marketing#preview", as: :welcome
   get "brand", to: "marketing#brand", as: :brand_directions
   get "meet-the-team", to: "marketing#team", as: :meet_the_team
