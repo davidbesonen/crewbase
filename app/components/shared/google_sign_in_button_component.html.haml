@@ -1,0 +1,3 @@
+= button_to user_google_oauth2_omniauth_authorize_path, method: :post, form: { class: "google-sign-in-form", data: { turbo: false } }, class: "google-sign-in" do
+  = image_tag "google-g.png", width: 20, height: 20, alt: "", aria: { hidden: true }
+  %span Continue with Google
