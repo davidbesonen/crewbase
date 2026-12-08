@@ -17,7 +17,7 @@
 .auth-shell {
   display: grid;
   grid-template-columns: 1.05fr 1fr;
-  width: min(100%, 1040px);
+  width: 100%; max-width: 1040px;
   margin: auto;
   border: 1px solid var(--auth-border);
   border-radius: 28px;
@@ -87,7 +87,7 @@
 .auth-submit.btn:hover { background: #1948c8; border-color: #1948c8; color: #fff; }
 .auth-signup { border-top: 1px solid var(--auth-border); margin: 1.75rem 0 0; padding-top: 1.5rem; text-align: center; font-size: .8rem; color: var(--auth-muted); }
 .auth-signup a { font-weight: 600; margin-left: .2rem; }
-.auth-page__footer { width: min(100%, 1040px); margin: 1.5rem auto 0; display: flex; justify-content: space-between; gap: 1rem; color: var(--auth-muted); font-size: .75rem; }
+.auth-page__footer { width: 100%; max-width: 1040px; margin: 1.5rem auto 0; display: flex; justify-content: space-between; gap: 1rem; color: var(--auth-muted); font-size: .75rem; }
 .auth-page__footer a { color: inherit; text-decoration: none; }
 .auth-page a:focus-visible, .google-sign-in:focus-visible { outline: 3px solid #3474ff; outline-offset: 4px; }
 
