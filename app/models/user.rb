@@ -53,28 +53,7 @@ class User < ApplicationRecord
     end
 
     def from_google(auth)
-      email = auth.info.email.downcase
-      user = User.find_or_initialize_by(email: email)
-      user.provider ||= auth.provider
-      user.uid       ||= auth.uid
-      user.first_name ||= auth.info.first_name
-      user.last_name  ||= auth.info.last_name
-      user.password   ||= Devise.friendly_token[0, 20]
-      user.save!
-      assign_default_role(user)
-      ensure_profile(user)
-      user
-    end
-
-    private
-
-    def assign_default_role(user)
-      role = Role.find_by(name: "user")
-      user.assignments.find_or_create_by(role: role) if role
-    end
-
-    def ensure_profile(user)
-      user.profiles.find_or_create_by(profile_type: "user")
+      GoogleSignIn.new(auth).call
     end
   end
 

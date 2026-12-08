@@ -36,7 +36,17 @@ openings. Visitors can create their own accounts. The owner account is
 Repeated deploys preserve accounts, edits, passwords, and uploads. Changing the
 seed password environment variable does not reset an existing account.
 
-Payments, Google login, and outbound email are disabled in demo mode. Email
+Payments and outbound email are disabled in demo mode. Google sign-in is
+independent: configure both `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in
+Render to show the sign-in button. Register the exact redirect URI
+`https://crewbase-demo.onrender.com/users/auth/google_oauth2/callback` on that
+Google OAuth web client; keep the localhost callback for local development.
+The app requests only email/profile identity with online access, never Gmail,
+Drive or Calendar permissions. Local development can continue using encrypted
+`google.client_id` and `google.client_secret` credentials when neither environment
+variable is supplied. Never copy the Rails master key to the demo.
+
+Email
 password-reset links are therefore unavailable. In-app messages and notifications
 continue to work. No local database, local uploads, Rails master key, Stripe key,
 or production credentials should be copied into this deployment.

@@ -272,7 +272,11 @@ Devise.setup do |config|
   # Add a new OmniAuth provider. Check the wiki for more information on setting
   # up on your models and hooks.
   # config.omniauth :github, 'APP_ID', 'APP_SECRET', scope: 'user,public_repo'
-  config.omniauth :google_oauth2, Rails.application.credentials.dig(:google, :client_id), Rails.application.credentials.dig(:google, :client_secret), scope: "email,profile", prompt: "select_account", access_type: "offline"
+  require Rails.root.join("lib/google_sign_in_configuration")
+  google_sign_in = GoogleSignInConfiguration.new
+  Rails.configuration.x.google_sign_in_enabled = google_sign_in.enabled?
+  config.omniauth :google_oauth2, google_sign_in.client_id, google_sign_in.client_secret,
+    scope: "email,profile", prompt: "select_account", access_type: "online"
 
   # ==> Warden configuration
   # If you want to use other strategies, that are not supported by Devise, or
