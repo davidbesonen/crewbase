@@ -23,6 +23,8 @@ class JobOffer < ApplicationRecord
       .where("job_offers.ends_at > ?", Time.current)
   }
 
+  before_validation :normalize_currency
+
   validates :role, :starts_at, :ends_at, :currency, :pay_unit, presence: true
   validates :rate, numericality: { greater_than_or_equal_to: 0 }
   validates :currency, format: { with: /\A[A-Z]{3}\z/ }
@@ -42,6 +44,10 @@ class JobOffer < ApplicationRecord
   end
 
   private
+
+  def normalize_currency
+    self.currency = currency.to_s.strip.upcase.presence
+  end
 
   def valid_dates
     errors.add(:ends_at, "must be after the start") if starts_at && ends_at && ends_at <= starts_at

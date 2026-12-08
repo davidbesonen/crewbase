@@ -15,8 +15,10 @@ class Usr::JobsController < ApplicationController
     if params[:source] == "recommendation" && ProductEvent.where(user: current_user, job: @job, name: "recommendation_shown", created_at: 30.days.ago..).exists?
       ProductEvent.record(user: current_user, name: "recommendation_viewed", subject: @job, event_key: "#{Date.current}:#{@job.id}")
     end
+    @can_manage_job = @job.company&.is_owner?(current_user) || false
+    @applications_open = @job.applications_open_for?(current_user)
     @experience_requirements = JobExperienceRequirements.new(@job).entries
-    @documents_visible = @job.documents_visible_to?(current_user)
+    @documents_visible = @can_manage_job || @job.hired?(current_user)
     @contracts = @job.contracts.includes(:uploaded_by, file_attachment: :blob) if @documents_visible
     @company_plan = @job.company&.company_plans&.includes(:plan)&.order(created_at: :desc, id: :desc)&.first&.plan
     @job_application = current_user.user_profile&.job_applications&.find_by(job: @job)
@@ -26,7 +28,7 @@ class Usr::JobsController < ApplicationController
     else
       usr_profiles_path(recommended: "1")
     end
-    @crew_recommendations = if @job.editable_by?(current_user)
+    @crew_recommendations = if @can_manage_job
       CrewRecommender.new(user: current_user, jobs: [ @job ]).results
     else
       []
@@ -51,10 +53,6 @@ class Usr::JobsController < ApplicationController
   private
 
   def set_job
-    @job = Job.includes(:locations, :project_shows, { job_requirements: :requirement }, company: :industries).find(params[:id])
-    return if @job.publicly_visible?
-    return if @job.editable_by?(current_user) || @job.hired?(current_user) || @job.invited?(current_user)
-
-    raise ActiveRecord::RecordNotFound
+    @job = Job.readable_to(current_user).includes(:locations, :project_shows, { job_requirements: :requirement }, company: :industries).find(params[:id])
   end
 end

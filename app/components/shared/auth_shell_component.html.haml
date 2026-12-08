@@ -1,0 +1,18 @@
+%main.auth-page
+  .auth-shell
+    %section.auth-story{ aria: { labelledby: "auth-brand-heading" } }
+      = link_to root_path, class: "auth-brand-link", aria: { label: "KnowShow home" } do
+        = wordmark
+      .auth-story__content
+        %p.auth-story__eyebrow Behind Every Great Show
+        %h1#auth-brand-heading
+          Know Your Gigs.
+          %span Own The Show.
+        %p.auth-story__description The right crew. The next gig. Everything that brings a show together, in one place.
+      .auth-story__footer
+        %span.auth-story__signal{ aria: { hidden: true } }
+        Built for life on the road.
+    = panel
+  .auth-page__footer
+    %span © #{Time.current.year} KnowShow
+    = link_to "Back to KnowShow", root_path

@@ -75,4 +75,4 @@
               .fw-semibold= invitation.job.title
               .text-muted.small= invitation.job.company.name
             %span.status-badge{ class: invitation.accepted? ? "status-completed" : "status-unavailable" }
-              = invitation.status.humanize
+              = invitation.label

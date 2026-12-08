@@ -4,6 +4,7 @@ class Usr::SavedJobsController < ApplicationController
   def index
     @collection = SavedJobCollection.new(user: current_user, status: params[:status], query: params[:q])
     @pagy, @saved_jobs = pagy(@collection.results)
+    @readable_job_ids = Job.readable_to(current_user).where(id: @saved_jobs.map(&:job_id)).ids.to_set
   end
 
   def create

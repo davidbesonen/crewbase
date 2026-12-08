@@ -144,6 +144,10 @@ class Job < ApplicationRecord
     public_listing? && invitable?
   end
 
+  def applications_open_for?(user)
+    accepting_applications? || (invite_only? && invitable? && invited?(user))
+  end
+
   def publicly_visible?
     public_listing? && active_posting?
   end
@@ -155,6 +159,21 @@ class Job < ApplicationRecord
     return false unless user && invite_only?
     JobInvitation.received_by(user).where(job_id: id).exists? || job_applications.where(profile_id: user.profiles.select(:id)).exists?
   end
+
+  # Keep discovery private while allowing participants to revisit their records.
+  scope :readable_to, ->(user) do
+    visible = not_moderated.where(audience: :public_listing, status: :published, is_active: true)
+    next visible unless user
+
+    profiles = user.profiles.select(:id)
+    visible.or(where(company_id: user.owned_companies.select(:id)))
+      .or(where(created_by: user.id))
+      .or(where(id: JobApplication.where(profile_id: profiles).select(:job_id)))
+      .or(where(id: JobInvitation.received_by(user).select(:job_id)))
+      .or(where(id: CrewPosition.where(id: CrewAssignment.where(profile_id: profiles).select(:crew_position_id)).select(:job_id)))
+  end
+
+  def readable_by?(user) = self.class.readable_to(user).exists?(id: id)
 
   def on_hold?
     restricted_at? || company&.restricted_at? || false

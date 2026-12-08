@@ -3,12 +3,17 @@ class PublicJobInvitationsController < ApplicationController
   before_action :set_invitation
 
   def show
+    @invitation_summary = JobInvitationSummary.new(@invitation)
     @marketing_page = true
     @page_title = "Invitation to apply for #{@invitation.job.title} | KnowShow"
     session[:return_to_after_auth] = public_job_invitation_path(@invitation.token) unless current_user
   end
 
   def accept
+    unless @invitation.actionable?
+      return redirect_to public_job_invitation_path(@invitation.token), alert: "This invitation is no longer open for applications."
+    end
+
     @invitation.claim!(current_user) unless @invitation.profile
     raise ActiveRecord::RecordNotFound unless @invitation.profile.user == current_user
 

@@ -38,19 +38,22 @@ class DashboardQuickSearch
   end
 
   def job_results
-    scope = TouringMarketplace.jobs(Job.accepting_applications)
+    scope = TouringMarketplace.jobs(searchable_jobs)
       .left_joins(:company)
       .where("jobs.title ILIKE ?", pattern)
       .order(Arel.sql("LOWER(jobs.title) ASC"))
 
     results = scope
       .limit(RESULTS_PER_TYPE)
-      .pluck("jobs.id", "jobs.title", "companies.name")
-      .map do |id, title, company_name|
-        { type: "job", label: title, meta: company_name.presence || "Job", url: usr_job_path(id) }
+      .pluck("jobs.id", "jobs.title", "companies.name", "jobs.status", "jobs.audience")
+      .map do |id, title, company_name, status, audience|
+        context = []
+        context << (company_name.presence || "Job")
+        context << (status == "published" ? "Invite only" : status.humanize) if status != "published" || audience == "invite_only"
+        { type: "job", label: title, meta: context.join(" · "), url: usr_job_path(id) }
       end
 
-    matching_job_count = scope.count
+    matching_job_count = TouringMarketplace.jobs(Job.accepting_applications).where("jobs.title ILIKE ?", pattern).count
     return results if matching_job_count < 2
 
     results << {
@@ -59,6 +62,13 @@ class DashboardQuickSearch
       meta: "#{matching_job_count} matching jobs",
       url: usr_jobs_path(q: { title_cont: query })
     }
+  end
+
+  def searchable_jobs
+    public_jobs = Job.accepting_applications
+    return public_jobs unless user
+
+    public_jobs.or(Job.where(company_id: user.owned_companies.select(:id)))
   end
 
   def person_results

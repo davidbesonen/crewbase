@@ -17,6 +17,10 @@ class JobInvitation < ApplicationRecord
       .or(where("LOWER(job_invitations.email) = ?", user.email.to_s.downcase))
   }
 
+  scope :actionable, -> { pending.joins(:job).merge(Job.open_for_invitations) }
+
+  def actionable? = pending? && job.invitable?
+
   has_secure_token
 
   before_validation :normalize_email
@@ -26,8 +30,8 @@ class JobInvitation < ApplicationRecord
   validates :email, uniqueness: { scope: :job_id, case_sensitive: false }, allow_blank: true
   validate :recipient_allows_contact, on: :create
   validate :recipient_must_be_present
-  validate :job_must_be_invitable
-  validate :inviter_must_own_job_company
+  validate :job_must_be_invitable, on: :create
+  validate :inviter_must_own_job_company, on: :create
 
   def accept!
     respond!(:accepted)

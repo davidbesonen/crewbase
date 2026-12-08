@@ -29,8 +29,5 @@ class SignInDesignTest < ApplicationSystemTestCase
     Rails.configuration.x.google_sign_in_enabled = previous
     page.execute_script("localStorage.removeItem('crewbase.theme')")
     page.driver.browser.execute_cdp("Emulation.clearDeviceMetricsOverride")
-    # Chrome 158 rejects Capybara 3.40's wildcard-origin cleanup. Closing this
-    # isolated browser clears all its storage without weakening test isolation.
-    page.driver.quit
   end
 end

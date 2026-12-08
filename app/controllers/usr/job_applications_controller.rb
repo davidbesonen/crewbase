@@ -11,8 +11,8 @@ class Usr::JobApplicationsController < ApplicationController
     invitations = applicant_profile.job_invitations
       .includes(job: [ :company, :locations ])
       .order(created_at: :desc)
-    @pending_job_invitations = invitations.pending
-    @past_job_invitations = invitations.where.not(status: :pending)
+    @pending_job_invitations = invitations.actionable
+    @past_job_invitations = invitations.where.not(id: @pending_job_invitations.select(:id)).map { |invitation| JobInvitationSummary.new(invitation) }
   end
 
   def show
@@ -82,8 +82,7 @@ class Usr::JobApplicationsController < ApplicationController
   def set_job
     @job = Job.includes(:company, :locations).find(params[:job_id])
     raise ActiveRecord::RecordNotFound unless @job.is_active? && @job.published?
-    return if @job.accepting_applications?
-    return if @job.invite_only? && @job.invitable? && !@job.conversation_archived? && @job.invited?(current_user) && (@job.application_deadline.nil? || @job.application_deadline >= Time.current)
+    return if @job.applications_open_for?(current_user)
 
     raise ActiveRecord::RecordNotFound if @job.invite_only? && !@job.invited?(current_user)
 

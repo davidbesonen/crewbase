@@ -16,6 +16,13 @@ class JobOfferWorkflowTest < ActiveSupport::TestCase
       rate: "450", currency: "USD", pay_unit: "daily", terms: "Travel included", expires_at: 2.days.from_now }
   end
 
+  test "currency entry is normalized without changing the agreed rate" do
+    offer = issue(currency: " eur ")
+    assert offer.persisted?, offer.errors.full_messages.to_sentence
+    assert_equal "EUR", offer.currency
+    assert_equal 450, offer.rate
+  end
+
   test "offers require a worker response before a booking exists and responses are idempotent" do
     assert defined?(JobOffer), "Job offers must be implemented"
     offer = issue

@@ -158,6 +158,39 @@ class Usr::JobInvitationsControllerTest < ActionDispatch::IntegrationTest
     assert invitation.reload.pending?
   end
 
+  test "closed invitations stay readable and can be declined without offering an application" do
+    invitation = JobInvitationCreator.new(job: @job, profile: @profile, invited_by: @owner).call
+    @job.update!(status: :filled)
+    sign_in @recipient
+    get usr_job_invitations_path
+    assert_response :success
+    assert_select "[data-received-invitation='#{invitation.id}']" do
+      assert_select "a", text: "Apply", count: 0
+      assert_select "span", text: "No Longer Open"
+    end
+    patch accept_usr_job_invitation_path(invitation)
+    assert_redirected_to usr_job_invitations_path
+    assert_match /no longer/, flash[:alert]
+    patch decline_usr_job_invitation_path(invitation)
+    assert_redirected_to usr_job_invitations_path
+    assert invitation.reload.declined?
+  end
+
+  test "demo invitations provide a shareable link instead of promising an email" do
+    previous = Rails.configuration.x.demo_mode
+    Rails.configuration.x.demo_mode = true
+    sign_in @owner
+    assert_no_enqueued_jobs only: ActionMailer::MailDeliveryJob do
+      post usr_job_job_invitations_path(@job), params: { job_invitation: { email: "shareable@example.com" } }
+    end
+    assert_redirected_to usr_job_invitations_path(company_id: @company.id)
+    assert_match /does not send email/, flash[:notice]
+    follow_redirect!
+    assert_select "input[readonly][data-clipboard-target='source'][value*='/job-invitations/']"
+  ensure
+    Rails.configuration.x.demo_mode = previous
+  end
+
   private
 
   def create_user(email)

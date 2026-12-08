@@ -43,7 +43,7 @@ class Usr::DashboardsController < ApplicationController
       .order(created_at: :desc)
       .limit(3)
     @pending_job_invitations = @profile.job_invitations
-      .pending
+      .actionable
       .includes(job: [ :company, :locations ])
       .order(created_at: :desc)
       .limit(3)

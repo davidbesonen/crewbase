@@ -98,6 +98,33 @@ class Usr::JobsControllerTest < ActionDispatch::IntegrationTest
     assert job.reload.published?
   end
 
+  test "applicants retain posting context after recruiting closes" do
+    job = create_job(@owned_company, "Past Application")
+    job.job_applications.create!(profile: @outsider.user_profile)
+    sign_in @outsider
+    [ :filled, :closed, :completed ].each do |status|
+      job.update!(status: status)
+      get usr_job_path(job)
+      assert_response :success
+      assert_select "a", text: "Apply", count: 0
+    end
+  end
+
+  test "private postings show an apply action to invited crew and a clear open state to owners" do
+    job = create_job(@owned_company, "Private Touring Role")
+    job.update!(audience: :invite_only)
+    JobInvitationCreator.new(job: job, profile: @outsider.user_profile, invited_by: @owner).call
+    sign_in @outsider
+    get usr_job_path(job)
+    assert_response :success
+    assert_select "a[href='#{new_usr_job_job_application_path(job)}']", text: "Apply"
+    assert_select "[data-applications-closed]", count: 0
+    sign_in @owner
+    get usr_job_path(job)
+    assert_select "[data-applications-invite-only-open]", text: "Open to Invited Crew"
+    assert_select "a[href='#{edit_usr_company_job_path(@owned_company, job)}']", text: /Edit Posting/
+  end
+
   private
 
   def create_user(label)

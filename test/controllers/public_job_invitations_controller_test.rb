@@ -71,6 +71,23 @@ class PublicJobInvitationsControllerTest < ActionDispatch::IntegrationTest
     assert @invitation.reload.pending?
   end
 
+  test "a closed personal invitation explains why applying is unavailable" do
+    @invitation.job.update!(status: :filled)
+    get public_job_invitation_path(@invitation.token)
+    assert_response :success
+    assert_select "[data-invitation-unavailable]", text: /no longer accepting/i
+    assert_select "a", text: /account to apply/i, count: 0
+    assert_select "a", text: "View posting details", count: 0
+    user = create_user("candidate@example.com")
+    user.profiles.create!(profile_type: "user", completed_at: Time.current)
+    sign_in user
+    assert_no_difference "Profile.count" do
+      patch accept_public_job_invitation_path(@invitation.token)
+    end
+    assert_redirected_to public_job_invitation_path(@invitation.token)
+    assert_match /no longer/, flash[:alert]
+  end
+
   private
 
   def create_user(email)

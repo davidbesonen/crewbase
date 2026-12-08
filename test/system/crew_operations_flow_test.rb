@@ -12,7 +12,7 @@ class CrewOperationsFlowTest < ApplicationSystemTestCase
     @owner.visits.create!
     @company = Company.create!(name: "Crew Operations", contact_email: @owner.email, industries: [ Industry.music_touring! ])
     @company.company_assignments.create!(user: @owner, role: "owner")
-    plan = Plan.create!(PricingCatalog.definitions.last)
+    plan = Plan.create!(PricingCatalog.definitions.find { |definition| definition[:key] == "team_2026" })
     @company.company_plans.create!(plan:)
     login_as @owner, scope: :user
   end
@@ -114,6 +114,7 @@ class CrewOperationsFlowTest < ApplicationSystemTestCase
     fill_in "Confirm password", with: "password123"
     click_button "Create Account"
     assert_button "Claim And Complete My Profile"
+    assert_no_selector "html[aria-busy='true']"
     click_button "Claim And Complete My Profile"
     assert_text "Your imported details are ready"
     member = @company.crew_members.first

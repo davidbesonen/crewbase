@@ -76,6 +76,20 @@ class DashboardQuickSearchTest < ActiveSupport::TestCase
     assert_not results.any? { |result| result[:type] == "job_collection" }
   end
 
+  test "owners can find their own private and draft postings without exposing them to others" do
+    owner = User.create!(first_name: "Search", last_name: "Owner", email: "posting-search@example.com", password: "password123")
+    company = Company.create!(name: "Touring Search", contact_email: owner.email, industries: [ Industry.music_touring! ])
+    company.company_assignments.create!(user: owner, role: "owner")
+    private_job = create_job(company: company, title: "Hidden Touring Need")
+    private_job.update!(audience: :invite_only)
+    draft = create_job(company: company, title: "Hidden Touring Draft", status: :draft)
+    results = DashboardQuickSearch.new("Hidden Touring", user: owner).results
+    assert_includes results.map { |result| result[:label] }, private_job.title
+    assert_includes results.map { |result| result[:label] }, draft.title
+    assert_not results.any? { |result| result[:type] == "job_collection" }
+    assert_empty DashboardQuickSearch.new("Hidden Touring").results
+  end
+
   private
 
   def create_job(company:, title:, status: :published, is_active: true)

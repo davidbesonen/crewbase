@@ -1,22 +1,9 @@
 - content_for :hide_default_footer, true
-%main.auth-page
-  .auth-shell
-    %section.auth-story{ aria: { labelledby: "auth-brand-heading" } }
-      = link_to root_path, class: "auth-brand-link", aria: { label: "KnowShow home" } do
-        = render Shared::BrandWordmarkComponent.new
-      .auth-story__content
-        %p.auth-story__eyebrow Behind Every Great Show
-        %h1#auth-brand-heading
-          Know Your Gigs.
-          %span Own The Show.
-        %p.auth-story__description The right crew. The next gig. Everything that brings a show together, in one place.
-      .auth-story__footer
-        %span.auth-story__signal{ aria: { hidden: true } }
-        Built for life on the road.
+= render Shared::AuthShellComponent.new do |shell|
+  - shell.with_wordmark do
+    = render Shared::BrandWordmarkComponent.new
+  - shell.with_panel do
     = render Shared::SignInPanelComponent.new(resource: resource, resource_name: resource_name, rememberable: devise_mapping.rememberable?, recoverable: devise_mapping.recoverable?, registerable: devise_mapping.registerable?) do |panel|
       - if devise_mapping.omniauthable? && Rails.configuration.x.google_sign_in_enabled
         - panel.with_google_button do
           = render Shared::GoogleSignInButtonComponent.new
-  .auth-page__footer
-    %span © #{Time.current.year} KnowShow
-    = link_to "Back to KnowShow", root_path

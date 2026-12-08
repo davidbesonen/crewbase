@@ -40,7 +40,7 @@
                 = form.number_field :rate, min: 0, step: "0.01", class: "form-control", required: true
             .col-md-4
               = form.label :currency, class: "form-label"
-              = form.text_field :currency, maxlength: 3, pattern: "[A-Z]{3}", class: "form-control", required: true, data: { currency_prefix_target: "currency", action: "input->currency-prefix#update change->currency-prefix#update" }
+              = form.text_field :currency, maxlength: 3, pattern: "[A-Za-z]{3}", autocapitalize: "characters", spellcheck: false, class: "form-control", required: true, data: { currency_prefix_target: "currency", action: "input->currency-prefix#update change->currency-prefix#update" }
             .col-md-4
               = form.label :pay_unit, "Per", class: "form-label"
               = form.select :pay_unit, Compensated::PAY_PERIODS.keys.map { |unit| [unit.to_s.humanize, unit] }, {}, class: "form-select"

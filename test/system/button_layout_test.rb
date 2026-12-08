@@ -11,7 +11,7 @@ class ButtonLayoutTest < ApplicationSystemTestCase
     @owner.visits.create!
     @company = Company.create!(name: "Button Audit Productions", contact_email: @owner.email, industries: [ Industry.music_touring! ])
     @company.company_assignments.create!(user: @owner, role: "owner")
-    @company.company_plans.create!(plan: Plan.create!(PricingCatalog.definitions.last))
+    @company.company_plans.create!(plan: Plan.create!(PricingCatalog.definitions.find { |definition| definition[:key] == "team_2026" }))
     @company.venues.create!(name: "Main Stage")
     @project = @company.projects.create!(name: "Autumn Tour", project_type: :multi_show)
     @job = @company.jobs.create!(title: "Opening Night", posting_type: :multi_position, status: :draft, employment_type: :contract, workplace_type: :on_site)
@@ -123,8 +123,8 @@ class ButtonLayoutTest < ApplicationSystemTestCase
     end
     logout :user
     visit new_user_session_path
-    assert_selector "form.button_to > .btn.w-100"
-    assert_in_delta find("form.button_to").rect.width, find("input[type='email']").rect.width, 2
+    assert_selector "form.google-sign-in-form > .google-sign-in"
+    assert_in_delta find(".google-sign-in").native.rect.width, find("input[type='email']").native.rect.width, 2
     page.save_screenshot("/private/tmp/knowshow-buttons-login-mobile.png")
   ensure
     page.driver.browser.execute_cdp("Emulation.clearDeviceMetricsOverride")

@@ -32,6 +32,7 @@ class QuickStartRecommendationsTest < ApplicationSystemTestCase
     assert_current_path usr_recommendation_feedback_index_path, wait: 10
     assert_text "Dates don't work"
     click_button "Restore recommendation"
+    assert_text "Recommendation restored if it still matches your profile."
     click_link "Back to dashboard"
     assert_selector "[data-worker-job-recommendation]", text: "Tour audio engineer"
     assert_operator page.evaluate_script("document.documentElement.scrollWidth"), :<=, page.evaluate_script("window.innerWidth")

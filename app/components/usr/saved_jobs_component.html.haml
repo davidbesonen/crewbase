@@ -29,14 +29,15 @@
               - if visible_job?(saved_job.job)
                 = link_to saved_job.job.title, usr_job_path(saved_job.job), class: "text-dark text-decoration-none"
               - else
-                = saved_job.job.title
-            %p.text-muted.mb-2= saved_job.job.company.name
-            .d-flex.flex-wrap.gap-3.small.text-muted.mb-2
-              %span
-                %i.bi.bi-geo-alt.me-1{ aria: { hidden: true } }
-                = saved_job.job.formatted_location
-              - if saved_job.job.compensation_range.present?
-                %span= "#{saved_job.job.compensation_range} #{saved_job.job.pay_period&.humanize&.downcase}"
+                = title(saved_job.job)
+            %p.text-muted.mb-2= redacted?(saved_job.job) ? "This posting is no longer public." : saved_job.job.company.name
+            - unless redacted?(saved_job.job)
+              .d-flex.flex-wrap.gap-3.small.text-muted.mb-2
+                %span
+                  %i.bi.bi-geo-alt.me-1{ aria: { hidden: true } }
+                  = saved_job.job.formatted_location
+                - if saved_job.job.compensation_range.present?
+                  %span= "#{saved_job.job.compensation_range} #{saved_job.job.pay_period&.humanize&.downcase}"
             - if saved_job.job.accepting_applications?
               %span.status-badge.status-available Open to applications
               - if saved_job.job.application_deadline
@@ -47,7 +48,7 @@
           .d-flex.flex-wrap.gap-2
             - if visible_job?(saved_job.job)
               = link_to "View job", usr_job_path(saved_job.job), class: "btn btn-outline-primary btn-sm"
-            = button_to usr_job_saved_job_path(saved_job.job), method: :delete, class: "btn btn-outline-secondary btn-sm", aria: { label: "Remove #{saved_job.job.title} from saved jobs" } do
+            = button_to usr_job_saved_job_path(saved_job.job), method: :delete, class: "btn btn-outline-secondary btn-sm", aria: { label: "Remove #{title(saved_job.job)} from saved jobs" } do
               %i.bi.bi-bookmark-dash.me-1{ aria: { hidden: true } }
               Remove
 - else

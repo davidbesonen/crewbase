@@ -1,4 +1,4 @@
-= render Usr::SavedJobsComponent.new(saved_jobs: @saved_jobs, status: @collection.status, query: @collection.query)
+= render Usr::SavedJobsComponent.new(saved_jobs: @saved_jobs, status: @collection.status, query: @collection.query, readable_job_ids: @readable_job_ids)
 - if @pagy.pages > 1
   .d-flex.justify-content-center.mt-4
     = bootstrap_pagy_nav(@pagy)

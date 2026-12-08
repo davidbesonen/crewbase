@@ -1,13 +1,16 @@
 - if @job.invite_only?
   .alert.alert-info{ role: "status" } Invite-only gig. This production is hidden from public search.
-- if @job.editable_by?(current_user)
+- if @can_manage_job
   .d-flex.flex-wrap.gap-2.mb-4
+    = link_to edit_usr_company_job_path(@job.company, @job), class: "btn btn-outline-primary" do
+      %i.bi.bi-pencil.me-1{ aria: { hidden: true } }
+      Edit Posting
     = link_to "Production Workspace", usr_job_production_path(@job), class: "btn btn-primary"
     = link_to "Show Brief", usr_job_brief_path(@job), class: "btn btn-outline-primary"
     = link_to "Duplicate Gig", new_usr_company_gig_reuse_path(@job.company, source_job_id: @job.id), class: "btn btn-quiet"
 - elsif @job.hired?(current_user)
   .mb-4= link_to "Show Brief", usr_job_brief_path(@job), class: "btn btn-primary"
-- if @job.company&.is_owner?(current_user)
+- if @can_manage_job
   .mb-4
     = render Usr::JobPostingStatusComponent.new(job: @job)
 - if @job.on_hold?
@@ -28,10 +31,6 @@
               %div.d-flex.flex-wrap.align-items-center.gap-2
                 %h1.fw-bold.mb-0= @job.title
                 %span{ class: job_status_badge_class(@job.status) }= @job.status&.humanize || "Draft"
-              - if @job.company.present? && @job.editable_by?(current_user)
-                .d-flex.align-items-center.gap-2{ data: { job_heading_controls: true } }
-                  = link_to edit_usr_company_job_path(@job.company, @job), class: "text-muted" do
-                    %i.bi.bi-pencil.fs-4{ title: "Edit Job" }
             %p.text-muted.mb-2
               - if @job.company.present?
                 = link_to @job.company.name, usr_company_path(@job.company), class: "text-muted text-decoration-none fw-semibold"
@@ -66,7 +65,7 @@
                   Apply by
                   = l(@job.application_deadline.to_date, format: :long)
               %span.badge.rounded-pill.text-bg-light.border.px-3.py-2
-                - if @job.editable_by?(current_user)
+                - if @can_manage_job
                   = link_to pluralize(@job.job_applications.count, "application"), usr_company_applications_path(@job.company, job_id: @job.id), class: "text-dark"
                 - else
                   = pluralize(@job.job_applications.count, "application")
@@ -82,9 +81,11 @@
                     %i.bi.bi-check-lg.me-1
                     Applied
                   = link_to "View My Application", usr_job_application_path(@job_application), class: "btn btn-quiet"
-                - elsif !@job.accepting_applications?
+                - elsif @can_manage_job && @job.invite_only? && @job.invitable?
+                  %span.status-badge.status-available{ data: { applications_invite_only_open: true } } Open to Invited Crew
+                - elsif !@applications_open
                   %span.badge.text-bg-light.border.align-self-center{ data: { applications_closed: true } } Applications closed
-                - elsif !@job.editable_by?(current_user)
+                - elsif !@can_manage_job
                   = link_to "Apply", new_usr_job_job_application_path(@job), class: "btn btn-primary"
                 - if @saved_job.present?
                   = button_to usr_job_saved_job_path(@job), method: :delete, class: "btn btn-quiet" do
@@ -94,7 +95,7 @@
                   = button_to usr_job_saved_job_path(@job), method: :post, class: "btn btn-outline-primary" do
                     %i.bi.bi-bookmark.me-1
                     Save Job
-                - if @job.multi_position? && @job.editable_by?(current_user)
+                - if @job.multi_position? && @can_manage_job
                   = link_to "Staff This Gig", usr_job_crew_path(@job), class: "btn btn-primary"
 
         .border-top.pt-4
@@ -135,7 +136,7 @@
             %div.fw-semibold= @job.requires_travel? ? "Required" : "Not required"
 
     - if @documents_visible
-      = render Usr::JobContractsComponent.new(job: @job, contracts: @contracts, owner: @job.company&.is_owner?(current_user))
+      = render Usr::JobContractsComponent.new(job: @job, contracts: @contracts, owner: @can_manage_job)
 
   .col-12.col-lg-4
     .card.border-0.shadow-sm.mb-4
@@ -158,7 +159,7 @@
           %div
             %div.text-muted.small Applications
             %div.fw-semibold
-              - if @job.editable_by?(current_user)
+              - if @can_manage_job
                 = link_to pluralize(@job.job_applications.count, "application"), usr_company_applications_path(@job.company, job_id: @job.id), class: "text-dark"
               - else
                 = pluralize(@job.job_applications.count, "application")
@@ -189,15 +190,18 @@
         - else
           %p.text-muted.mb-0 This job is not currently attached to a company profile.
 
-    - if @job.editable_by?(current_user) && @job.invitable?
+    - if @can_manage_job && @job.invitable?
       .card.border-0.shadow-sm.mt-4.card-accent.card-accent-cyan{ data: { job_invitation_tools: true } }
         .card-body.p-4
           %h5.fw-semibold.mb-2 Invite Someone
-          %p.text-muted.small Send a personal invitation by email, or copy the public posting link and share it anywhere.
+          - if Rails.configuration.x.demo_mode
+            %p.text-muted.small Save a personal invitation, then share its link from Invitations. This demo does not send emails.
+          - else
+            %p.text-muted.small Send a personal invitation by email, or copy the public posting link and share it anywhere.
           = form_with url: usr_job_job_invitations_path(@job), scope: :job_invitation, class: "mb-3" do |form|
             .input-group
               = form.email_field :email, class: "form-control", required: true, placeholder: "person@example.com", aria: { label: "Email address" }, styled: true
-              = form.submit "Send invitation", class: "btn btn-primary"
+              = form.submit Rails.configuration.x.demo_mode ? "Create Invitation" : "Send invitation", class: "btn btn-primary"
           - if @job.public_listing?
             .input-group{ data: { controller: "clipboard" } }
               = text_field_tag :public_job_posting_url, public_job_posting_url(@job), class: "form-control", readonly: true, data: { clipboard_target: "source" }, aria: { label: "Public posting link" }

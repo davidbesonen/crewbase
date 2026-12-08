@@ -12,7 +12,7 @@ class CrewRosterAuditTest < ApplicationSystemTestCase
     @owner.visits.create!
     @company = Company.create!(name: "Excel Audit Productions", contact_email: @owner.email, industries: [ Industry.music_touring! ])
     @company.company_assignments.create!(user: @owner, role: "owner")
-    @company.company_plans.create!(plan: Plan.create!(PricingCatalog.definitions.last))
+    @company.company_plans.create!(plan: Plan.create!(PricingCatalog.definitions.find { |definition| definition[:key] == "team_2026" }))
     login_as @owner, scope: :user
     page.driver.browser.execute_cdp("Emulation.clearDeviceMetricsOverride")
     page.driver.browser.manage.window.resize_to(1440, 1100)
@@ -131,7 +131,7 @@ class CrewRosterAuditTest < ApplicationSystemTestCase
     fill_in "Confirm password", with: "password123"
     click_button "Create Account"
     assert_text "Email has already been taken"
-    click_link "Log in", exact: true
+    click_link "Log In", exact: true
     fill_in "Email", with: worker.email
     fill_in "Password", with: "wrong-password"
     click_button "Log in"

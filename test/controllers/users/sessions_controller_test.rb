@@ -5,6 +5,11 @@ class Users::SessionsControllerTest < ActionDispatch::IntegrationTest
 
   self.fixture_table_names = []
 
+  test "signing out twice is safe" do
+    delete destroy_user_session_path
+    assert_response :redirect
+  end
+
   test "sign in offers both methods and accessible recovery links in a branded page" do
     previous = Rails.configuration.x.google_sign_in_enabled
     Rails.configuration.x.google_sign_in_enabled = true

@@ -111,6 +111,26 @@ class Usr::SavedJobsControllerTest < ActionDispatch::IntegrationTest
     assert_select "button", text: "Save Job", count: 0
   end
 
+  test "saved cards do not link to a posting that has become private" do
+    @user.saved_jobs.create!(job: @job)
+    @job.update!(audience: :invite_only, title: "Confidential New Role")
+    get usr_saved_jobs_path
+    assert_response :success
+    assert_select "a[href='#{usr_job_path(@job)}']", count: 0
+    assert_select "[data-saved-job='#{@job.id}']", text: /Unavailable Posting/
+    assert_not_includes response.body, "Confidential New Role"
+    assert_select "button", text: /Remove/
+  end
+
+  test "saved cards retain access to a filled posting when the user applied" do
+    @user.saved_jobs.create!(job: @job)
+    @job.job_applications.create!(profile: @user.user_profile)
+    @job.update!(status: :filled)
+    get usr_saved_jobs_path
+    assert_response :success
+    assert_select "a[href='#{usr_job_path(@job)}']", text: "View job"
+  end
+
   private
 
   def create_user(label)
